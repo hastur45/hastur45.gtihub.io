@@ -1,0 +1,207 @@
+/* 原稿字体随网页加载，离线也能保持字宽和换行。 */
+@font-face { font-family: Anton; src: url("assets/fonts/anton.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("assets/fonts/space-grotesk-medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("assets/fonts/space-grotesk-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Space Mono"; src: url("assets/fonts/space-mono-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Mono"; src: url("assets/fonts/space-mono-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --ink: #0b0e14;
+  --paper: #eef1f6;
+  --lime: #c8ff2e;
+  --muted: #8b94a3;
+  --rule: #2a303b;
+  --mono: "Space Mono", monospace;
+  --display: Anton, Impact, sans-serif;
+  --gutter: 4rem;
+  /* 在 1440 宽的原稿上，1rem 对应 16 个设计像素。 */
+  font-size: min(1.111111111vw, max(.75em, 1.777777778svh), 1em);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--paper); font: 500 1.375rem/2.125rem "Space Grotesk", sans-serif; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 0.1875rem solid var(--paper); outline-offset: 0.25rem; }
+a:hover { text-decoration: underline; text-underline-offset: .18em; }
+/* 每屏占满可见窗口。内容需要更多空间时，由文档自然撑开。 */
+html { scroll-snap-type: y proximity; }
+html.paging { scroll-snap-type: none; }
+.screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.screen > * { width: 100%; max-width: 90rem; }
+.screen:focus { outline: none; }
+
+@media (pointer: coarse) {
+  html.paging:not(.turning) { scroll-snap-type: y mandatory; }
+}
+
+/* 首屏的两段横线与姓名之间留有方块跃出的空隙。 */
+.hero { position: relative; width: min(100%, 1440px, 160svh); max-width: none; aspect-ratio: 8 / 5; container-type: inline-size; overflow: hidden; }
+.navigation { position: absolute; z-index: 2; inset: 2.222222cqw 4.444444cqw auto; height: 3.055556cqw; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: block; background: var(--lime); width: 4.861111cqw; height: 2.083333cqw; }
+.nav-links { display: flex; gap: 3.333333cqw; font: 400 max(.7rem, 1.25cqw)/1.5 var(--mono); }
+.masthead { position: absolute; inset: 0 0 auto; height: 27.777778cqw; }
+.split-rule { position: absolute; inset: 6.666667cqw 4.444444cqw auto; height: 0.277778cqw; background: linear-gradient(to right,var(--paper) 51.89%,transparent 51.89% 58.54%,var(--paper) 58.54%); }
+h1 { position: absolute; top: 2.413889cqw; left: 3.643056cqw; font: 400 21.041667cqw/1.504 var(--display); text-transform: uppercase; white-space: nowrap; }
+.leaping-cells { position: absolute; top: 0; left: 51.944444cqw; width: 8.125cqw; }
+.hero-body { position: absolute; inset: 29.027778cqw 0 0; }
+.intro { position: absolute; left: 4.444444cqw; top: 1.180556cqw; width: 37.013889cqw; font-size: 1.944444cqw; line-height: 2.777778cqw; }
+.statement { position: absolute; left: 4.930556cqw; top: 14.236111cqw; font-size: 3.333333cqw; line-height: 3.472222cqw; font-weight: 700; letter-spacing: -.01em; }
+.statement u { text-decoration-color: var(--lime); text-decoration-thickness: 0.555556cqw; text-underline-offset: .23em; text-decoration-skip-ink: none; }
+.hero-grid { position: absolute; top: 0; left: 50.833333cqw; width: 44.861111cqw; }
+
+/* 区块标签、分隔线和引言共享相同的左边界。 */
+.section { position: relative; padding: 2.5rem var(--gutter); }
+.label { display: table; padding: 0 0.625rem; background: var(--lime); color: var(--ink); font: 700 1.125rem/2rem var(--mono); text-transform: uppercase; }
+.section::before { content: ""; position: absolute; top: 5.625rem; inset-inline: var(--gutter); height: 0.25rem; background: var(--paper); }
+.headline { margin-top: 3.25rem; max-width: 70rem; font-size: 3rem; line-height: 3.875rem; font-weight: 700; }
+
+/* 关于：双栏介绍与三个并排的形状研究。 */
+.about-details { display: grid; grid-template-columns: 33.3125rem 40.25rem; justify-content: space-between; margin-top: 2rem; }
+.about-copy { padding-top: 1rem; }
+.facts { border-bottom: 0.125rem solid var(--rule); }
+.facts > div { display: grid; grid-template-columns: 13.9375rem 1fr; border-top: 0.125rem solid var(--rule); padding: 0.75rem 0 1rem; }
+.facts dt, .meta, footer { font: 400 0.9375rem/1.375rem var(--mono); letter-spacing: .02em; }
+.facts dt { padding-top: 0.375rem; color: var(--muted); text-transform: uppercase; }
+.traits { display: grid; grid-template-columns: repeat(3, 26.3125rem); justify-content: space-between; margin-top: 2rem; }
+.traits img { width: min(100%, 16rem); }
+.traits figcaption { margin-top: 0.625rem; }
+.traits h3 { font: 700 1.125rem/1.625rem var(--mono); white-space: pre; text-transform: uppercase; }
+.traits p { max-width: 18.125rem; margin-top: 0.375rem; font-size: 1.125rem; line-height: 1.625rem; }
+
+/* 作品图文交错排列，封面保留原稿的方块裁切。 */
+.projects .headline { max-width: 56.25rem; }
+.project { display: grid; grid-template-columns: 54rem 26.3125rem; justify-content: space-between; align-items: center; padding-inline: var(--gutter); }
+.project.pipa { margin-top: 2rem; padding: 0; }
+.art { position: relative; }
+.art img { width: 100%; height: auto; }
+.pipa .art { width: 54.5rem; }
+.pipa-cells { position: absolute; inset: 0; }
+.promo { grid-template-columns: 26.3125rem 54rem; }
+.promo .art { grid-column: 2; grid-row: 1; }
+.promo .project-copy { grid-column: 1; grid-row: 1; }
+.photography .art { width: 54.3125rem; margin: 0 0 7.5rem -0.3125rem; }
+.project .number { font: 400 6rem/1 var(--display); margin-bottom: 0.375rem; }
+.project h3 { font-size: 2.5rem; line-height: 3rem; margin-bottom: 0.625rem; }
+.meta { text-transform: uppercase; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.65rem; }
+.tags span, .roles dt { font: 700 0.875rem/1.25rem var(--mono); text-transform: uppercase; padding: 0.125rem 0.5rem; border: 0.125rem solid var(--paper); }
+.tags .finished { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+.description { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.9375rem; }
+.roles { display: grid; gap: 0.7rem; margin-top: 1rem; }
+.roles > div { display: flex; align-items: flex-start; gap: 0.875rem; }
+.roles dt { margin-top: 0.0625rem; }
+.roles > div:first-child dt { background: var(--paper); color: var(--ink); }
+.roles dd { font-size: 1.125rem; line-height: 1.625rem; }
+.art .portrait-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 69.05%;
+  /* 从照片顶端量出原稿的偏移，单列留白不会推移这条轨迹。 */
+  transform: translateY(225.54%);
+  pointer-events: none;
+}
+
+/* 联系区的两列大字为从上一幅照片落下的方块留出一列空白。 */
+.contact::before { background: linear-gradient(to right,var(--paper) 43.37%,transparent 43.37% 45.5%,var(--paper) 45.5%); }
+.contact-display { margin-top: 3.25rem; }
+.contact-display p { display: grid; grid-template-columns: 39.375rem 1fr; margin-left: -0.375rem; font: 400 10.75rem/1 var(--display); text-transform: uppercase; }
+.contact-trail { position: absolute; top: 0; left: 33.125rem; width: 13.125rem; pointer-events: none; }
+.contact-copy { max-width: 33.3125rem; margin-top: 2.25rem; }
+.email { display: table; margin-top: 4.5rem; padding: 0 1.375rem; color: var(--ink); background: var(--lime); font-size: 2.5rem; line-height: 4.5rem; font-weight: 700; }
+footer { margin-top: 2.5rem; padding: 1.25rem 0 0; border-top: 0.125rem solid var(--rule); color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+footer small { font-size: inherit; }
+footer a { text-transform: uppercase; color: var(--lime); }
+
+/* 交界处用完整方块接续照片和联系区的两段轨迹。 */
+@media (min-width: 851px) and (min-height: 600px) {
+  #contact { position: relative; }
+  #contact::before, #contact::after {
+    content: "";
+    position: absolute;
+    width: .65rem;
+    aspect-ratio: 1;
+    background: var(--paper);
+    pointer-events: none;
+  }
+  #contact::before { top: -.9rem; left: calc(50% - 10.95rem); rotate: 17deg; }
+  #contact::after { top: 2.4rem; left: calc(50% - 10.8rem); rotate: -28deg; }
+}
+
+/* 窄屏重排：姓名等比缩放，正文恢复可读字号，作品按单列阅读。 */
+@media (max-width: 850px) {
+  :root { font-size: 100%; --gutter: clamp(18px, 5vw, 36px); }
+  body { font-size: 1rem; line-height: 1.55; }
+  .section { padding-block: 1.75rem; }
+  .label { padding-inline: .5rem; font-size: .82rem; line-height: 1.55rem; }
+  .section::before { top: 3.95rem; height: 2px; }
+  .headline { margin-top: 1.65rem; font-size: clamp(1.65rem, 5vw, 2.5rem); line-height: 1.18; }
+  .about-details { display: block; margin-top: 1rem; }
+  .about-copy { max-width: 48ch; padding: 0; }
+  .facts { margin-top: 1.1rem; }
+  .facts > div { grid-template-columns: 34% 1fr; padding: .65rem 0; }
+  .facts dt, .meta, footer { font-size: .72rem; line-height: 1.5; }
+  .facts dt { padding-top: .15rem; }
+  .traits { grid-template-columns: repeat(3, minmax(0,1fr)); gap: .85rem; margin-top: 1rem; }
+  .traits img { width: min(100%, 9rem); }
+  .traits figcaption { margin-top: .5rem; }
+  .traits h3 { font-size: .75rem; line-height: 1.4; }
+  .traits p { margin-top: .4rem; font-size: .875rem; line-height: 1.4; }
+  .project, .project.pipa { display: flex; flex-direction: column; gap: 1.1rem; }
+  .screen > .project { padding-block: 1.75rem; }
+  .project.pipa { margin-top: 1.5rem; }
+  .project .art { width: min(100%, 37rem); margin: 0; }
+  .project-copy { width: 100%; }
+  .project .number { font-size: 3.25rem; line-height: 1; margin-bottom: .45rem; }
+  .project h3 { font-size: 1.65rem; line-height: 1.15; margin-bottom: .5rem; }
+  .tags { margin-top: .65rem; gap: .5rem; }
+  .tags span, .roles dt { font-size: .65rem; line-height: 1.4; padding: .12rem .38rem; border-width: 1px; }
+  .description { margin-top: 1rem; font-size: 1rem; line-height: 1.5; }
+  .roles { margin-top: 1rem; gap: .6rem; }
+  .roles > div { gap: .7rem; }
+  .roles dd { font-size: .9rem; line-height: 1.45; }
+  .photography .art { padding-bottom: min(17.6vw, 7.25rem); }
+  .contact-display { position: relative; margin-top: 2rem; }
+  .contact-display p { grid-template-columns: 48% 1fr; margin-left: -.4vw; font-size: 11.94vw; }
+  .contact-trail { top: -11.67vw; left: 32.4vw; width: 14.58vw; }
+  .contact-copy { margin-top: 2.7rem; max-width: 38ch; }
+  .email { max-width: 100%; margin-top: 1.25rem; padding: .6rem .5rem; font-size: clamp(.8rem, 4.05vw, 1.6rem); line-height: 1.3; overflow-wrap: anywhere; }
+  footer { margin-top: 2rem; padding: 1rem 0 1.5rem; }
+}
+@media (max-width: 530px) {
+  .traits { grid-template-columns: 1fr; gap: .45rem; }
+  .traits figure { display: grid; grid-template-columns: min(22%, 5rem) 1fr; gap: .85rem; align-items: center; }
+  .traits figcaption { margin: 0; }
+}
+
+/* 竖屏首屏采用流式布局，横向窗口保持原稿的双栏构图。 */
+@media (max-width: 530px), (max-width: 850px) and (aspect-ratio < 7/5) {
+  .hero { width: 100%; aspect-ratio: auto; padding-bottom: 1rem; }
+  .navigation { position: relative; inset: auto; margin: 0 var(--gutter); height: clamp(3rem, 8svh, 4.5rem); }
+  .logo { width: 2.65rem; height: 1.12rem; }
+  .nav-links { gap: clamp(12px, 4vw, 28px); font-size: .8rem; }
+  .masthead { position: relative; height: 22.5vw; overflow: hidden; }
+  .split-rule { inset: 0 4.44vw auto; height: 2px; }
+  h1 { left: 3.64vw; top: -4.25vw; font-size: 21.04vw; }
+  .leaping-cells { top: -6.67vw; left: 51.94vw; width: 8.125vw; }
+  .hero-body { position: relative; inset: auto; margin: clamp(.8rem, 3svh, 1.5rem) var(--gutter) 0; }
+  .intro, .statement { position: static; width: auto; }
+  .intro { max-width: 32ch; font-size: clamp(1.1rem, 3.5vw, 1.45rem); line-height: 1.4; }
+  .statement { margin-top: clamp(.9rem, 4svh, 2rem); font-size: clamp(1.6rem, 5.6vw, 2.25rem); line-height: 1.06; }
+  .statement u { text-decoration-thickness: .12em; }
+  .hero-grid { position: static; width: min(80%, 22rem, 34svh); margin: clamp(.65rem, 3svh, 1.75rem) 0 0 auto; }
+}
+
+@media (max-width: 530px) and (max-height: 570px) {
+  .hero-grid { width: min(65%, 25svh); }
+  .statement { font-size: max(1.3rem, 5.5vw); }
+}

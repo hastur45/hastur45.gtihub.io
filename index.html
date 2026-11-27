@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e14">
+    <title>EZ — Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="paging.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <!-- 首屏：姓名、页内导航与跃出网格的方块 -->
+      <div class="screen hero-screen" id="top" tabindex="-1" aria-labelledby="hero-title">
+        <header class="hero">
+          <nav class="navigation" aria-label="Main navigation">
+            <a class="logo" href="#top" aria-label="Ethan Chen — back to top"></a>
+            <div class="nav-links">
+              <a href="#about">About</a>
+              <a href="#projects">Projects</a>
+              <a href="#contact">Contact</a>
+            </div>
+          </nav>
+          <div class="masthead">
+            <div class="split-rule" aria-hidden="true"></div>
+            <h1 id="hero-title">Ethan Chen</h1>
+            <img class="leaping-cells" src="assets/leaping-cells.svg" alt="">
+          </div>
+          <div class="hero-body">
+            <p class="intro">A 10th grader at Moonshot Academy who does things with AI and chases questions nobody asks.</p>
+            <p class="statement">an unruly mind<br>underneath —<br>always jumping toward<br><u>something new</u>.</p>
+            <img class="hero-grid" src="assets/hero-grid.svg" alt="">
+          </div>
+        </header>
+      </div>
+
+      <!-- 关于：介绍、技能与三个性格图形 -->
+      <section class="screen" id="about" tabindex="-1" aria-labelledby="about-title">
+        <div class="about section">
+          <h2 class="label" id="about-title">About</h2>
+          <p class="headline">I make things with AI, and I keep chasing questions that seem pointless.</p>
+          <div class="about-details">
+            <p class="about-copy">My projects usually start with a strange question and end up as a music video, a motion piece or a photo series. AI does a lot of the making. I decide where the work goes and when it's done.</p>
+            <dl class="facts">
+              <div><dt>I've learned</dt><dd>Blender · AI video workflows<br>Game engines · Programming<br>Photography</dd></div>
+              <div><dt>I'm into</dt><dd>Making things with AI<br>Questions nobody asks</dd></div>
+            </dl>
+          </div>
+          <div class="traits">
+            <figure><img src="assets/rigorous.svg" alt=""><figcaption><h3>01  Rigorous</h3><p>On the surface: grids, rules and structure.</p></figcaption></figure>
+            <figure><img src="assets/divergent.svg" alt=""><figcaption><h3>02  Divergent</h3><p>One question branches into ten more.</p></figcaption></figure>
+            <figure><img src="assets/restless.svg" alt=""><figcaption><h3>03  Restless</h3><p>Underneath, something always wants to jump.</p></figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 作品：每件作品都是一个停点，保留图文交错排列。 -->
+      <section class="projects" aria-labelledby="projects-title">
+        <div class="screen" id="projects" tabindex="-1" aria-labelledby="projects-title">
+          <div class="section project-intro">
+            <h2 class="label" id="projects-title">Projects</h2>
+            <p class="headline">Three things I made, with an honest split of what I did and what AI did.</p>
+            <article class="project pipa">
+              <div class="art">
+                <img src="assets/pipa-xing.webp" alt="A pipa player and a listener by a moonlit river, illustrated in a paper-cut style.">
+                <img class="pipa-cells" src="assets/pipa-cells.svg" alt="">
+              </div>
+              <div class="project-copy">
+                <p class="number" aria-hidden="true">01</p>
+                <h3>Pipa Xing</h3>
+                <p class="meta">AI music video · 2026 · 1:43</p>
+                <p class="tags"><span>Personal project</span><span class="finished">Finished</span></p>
+                <p class="description">A music video for <strong>Pipa Xing</strong>, a Tang dynasty poem by Bai Juyi. The river at night, the moon and the two main characters are told in a paper-cut style, scene by scene with the lyrics.</p>
+                <dl class="roles">
+                  <div><dt>Me</dt><dd>Developed the script with AI and approved it.</dd></div>
+                  <div><dt>AI</dt><dd>Generated the video and did the post-production tweaks.</dd></div>
+                </dl>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="screen" id="moonshot-promo" tabindex="-1" aria-labelledby="moonshot-title">
+          <article class="project promo">
+            <div class="art"><img src="assets/moonshot-promo.jpg" alt="A point of white light on a fine horizon line against a dark sky."></div>
+            <div class="project-copy">
+              <p class="number" aria-hidden="true">02</p>
+              <h3 id="moonshot-title">Moonshot Academy Promo</h3>
+              <p class="meta">Motion promo · 2026 · 0:55</p>
+              <p class="tags"><span>Personal project</span><span class="finished">Finished</span></p>
+              <p class="description">A 55-second promo for my school. One white line draws the horizon, then a head full of stars, a row of people and finally the school logo.</p>
+              <dl class="roles">
+                <div><dt>Me</dt><dd>Set the overall motion direction and designed it.</dd></div>
+                <div><dt>AI</dt><dd>Rendered the animation in code.</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+        <div class="screen" id="photography" tabindex="-1" aria-labelledby="photography-title">
+          <article class="project photography">
+            <div class="art">
+              <img src="assets/photography.webp" alt="A black-and-white portrait of a photographer looking through a Fujifilm camera.">
+              <img class="portrait-trail" src="assets/portrait-trail.svg" alt="">
+            </div>
+            <div class="project-copy">
+              <p class="number" aria-hidden="true">03</p>
+              <h3 id="photography-title">Photography</h3>
+              <p class="meta">Photo series · Black and white</p>
+              <p class="tags"><span>Personal project</span><span class="finished">Finished</span></p>
+              <p class="description">A series of photos I took, mostly of cities and people. In this black-and-white portrait, the camera looks back at the viewer.</p>
+              <dl class="roles">
+                <div><dt>Me</dt><dd>Took and edited the photos.</dd></div>
+                <div><dt>AI</dt><dd>Not used.</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 联系方式与返回顶部 -->
+      <section class="screen" id="contact" tabindex="-1" aria-labelledby="contact-title">
+        <div class="contact section">
+          <h2 class="label" id="contact-title">Contact</h2>
+          <div class="contact-display">
+            <p><span>Send me</span> <span>a</span> <span>strange</span> <span>question.</span></p>
+            <img class="contact-trail" src="assets/contact-trail.svg" alt="">
+          </div>
+          <p class="contact-copy">Ideas, questions or something to make together. Email is the best way to reach me.</p>
+          <a class="email" href="mailto:entropy.surfboard221@simplelogin.com">entropy.surfboard221@simplelogin.com</a>
+          <footer><small>© 2026 Ethan Chen</small><a href="#top">Back to top ↑</a></footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
