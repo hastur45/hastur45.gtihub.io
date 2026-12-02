@@ -9,6 +9,14 @@
     <script src="paging.js" defer></script>
   </head>
   <body>
+    <!-- 内页导航独立于滚动内容，首屏使用自己的导航。 -->
+    <nav class="page-controls" aria-label="Page navigation" hidden>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#help">Help</a>
+      <a href="#contact">Contact</a>
+      <a class="return-link" href="#top">Back to top ↑</a>
+    </nav>
     <main>
       <!-- 首屏：姓名、页内导航与跃出网格的方块 -->
       <div class="screen hero-screen" id="top" tabindex="-1" aria-labelledby="hero-title">
@@ -113,6 +121,31 @@
               </dl>
             </div>
           </article>
+        </div>
+      </section>
+
+      <!-- 帮助页：两个亲身经历的话题共用同一邮件入口。 -->
+      <section class="screen" id="help" tabindex="-1" aria-labelledby="help-title">
+        <div class="help section">
+          <p class="label">Ask me</p>
+          <div class="help-content">
+            <h2 id="help-title">How can I<br>help you?</h2>
+            <div class="help-topics">
+              <div>
+                <h3>Living with ADHD</h3>
+                <p>If you’ve just been diagnosed or you’re wondering about ADHD, I can share what living with it is like for me and what I’ve found helpful.</p>
+              </div>
+              <div>
+                <h3>Going on a cruise</h3>
+                <p>I’ve been on five cruises. If you’re planning a trip or you’re just curious, ask me about life on board and what to know before you go.</p>
+              </div>
+            </div>
+          </div>
+          <div class="help-footer">
+            <a class="help-email" href="mailto:entropy.surfboard221@simplelogin.com">Email me</a>
+            <p>I reply when I check my inbox.</p>
+          </div>
+          <img class="help-trail" src="assets/help-trail.svg" alt="">
         </div>
       </section>
 

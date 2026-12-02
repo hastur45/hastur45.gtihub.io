@@ -43,6 +43,26 @@ html.paging { scroll-snap-type: none; }
   html.paging:not(.turning) { scroll-snap-type: y mandatory; }
 }
 
+/* 浮层只占链接所需空间，与翻页内容处于独立层级。 */
+.page-controls:not([hidden]) {
+  position: fixed; z-index: 10; top: max(.5rem, env(safe-area-inset-top));
+  right: max(var(--gutter), calc((100% - 90rem) / 2 + var(--gutter)));
+  display: flex; align-items: center; padding: 0 .25rem;
+  background: var(--ink); border: 1px solid var(--rule);
+  font: 400 max(12px, .875rem)/1.4 var(--mono);
+}
+.page-controls a { padding: .5em .7em; }
+.page-controls .return-link { border-left: 1px solid var(--rule); color: var(--lime); }
+.paging footer a[href="#top"] { display: none; }
+@media (max-width: 850px) {
+  .page-controls:not([hidden]) {
+    top: env(safe-area-inset-top, 0px); right: 0; left: 0;
+    justify-content: center; border-width: 0 0 1px; font-size: clamp(11px, 3.1vw, 14px);
+  }
+  .page-controls a { padding: .7em .5em; }
+  .paging .screen:not(.hero-screen) { padding-top: calc(2.25rem + env(safe-area-inset-top, 0px)); }
+}
+
 /* 首屏的两段横线与姓名之间留有方块跃出的空隙。 */
 .hero { position: relative; width: min(100%, 1440px, 160svh); max-width: none; aspect-ratio: 8 / 5; container-type: inline-size; overflow: hidden; }
 .navigation { position: absolute; z-index: 2; inset: 2.222222cqw 4.444444cqw auto; height: 3.055556cqw; display: flex; align-items: center; justify-content: space-between; }
@@ -122,20 +142,47 @@ footer { margin-top: 2.5rem; padding: 1.25rem 0 0; border-top: 0.125rem solid va
 footer small { font-size: inherit; }
 footer a { text-transform: uppercase; color: var(--lime); }
 
-/* 交界处用完整方块接续照片和联系区的两段轨迹。 */
-@media (min-width: 851px) and (min-height: 600px) {
-  #contact { position: relative; }
-  #contact::before, #contact::after {
-    content: "";
-    position: absolute;
-    width: .65rem;
-    aspect-ratio: 1;
-    background: var(--paper);
-    pointer-events: none;
-  }
-  #contact::before { top: -.9rem; left: calc(50% - 10.95rem); rotate: 17deg; }
-  #contact::after { top: 2.4rem; left: calc(50% - 10.8rem); rotate: -28deg; }
+/* 帮助页：双栏文字和两段横线给中心的方块轨迹留出空隙。 */
+.help { min-height: 56.25rem; padding-top: 5.25rem; }
+.help::before {
+  background: linear-gradient(to right, var(--paper) 39.02%, transparent 39.02% 44.06%, var(--paper) 44.06%);
 }
+.help::before { top: 8.75rem; }
+.help-content, .help-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38.125rem;
+  align-items: start;
+}
+.help-content { margin-top: 7.5rem; }
+.help-content h2 {
+  margin-left: -.375rem;
+  font: 400 9.25rem/1.081081 var(--display);
+  text-transform: uppercase;
+}
+.help-topics h3 { font-size: 2.875rem; line-height: 3.375rem; }
+.help-topics p { max-width: 37.5rem; margin-top: 1rem; font-size: 1.5625rem; line-height: 2.25rem; }
+.help-topics > div + div { border-top: .125rem solid var(--rule); margin-top: 2.3125rem; padding-top: 2.75rem; }
+.help-footer { position: relative; margin-top: 2.875rem; padding-top: 2.125rem; align-items: center; }
+.help-footer::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: .125rem;
+  background: linear-gradient(to right, var(--rule) 40.24%, transparent 40.24% 45.73%, var(--rule) 45.73%);
+}
+.help-email { justify-self: start; padding: .375rem 1.125rem; background: var(--lime); color: var(--ink); font-size: 2rem; line-height: 2.75rem; font-weight: 700; }
+.help-footer p { color: #a5adba; font-size: 1.3125rem; line-height: 1.875rem; }
+.help-trail { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+
+/* 接缝两侧使用同一个中心坐标，各离屏幕边缘半个方块间距。 */
+#photography, #help, #contact { position: relative; }
+:root { --photo-seam-x: calc(50% - 7.625rem); --contact-seam-x: calc(50% - 6.0625rem); --seam-inset: 1.125rem; }
+#photography::before, #photography::after, #help::before, #help::after, #contact::before {
+  content: ""; position: absolute; z-index: 1; width: .8125rem; aspect-ratio: 1;
+  background: var(--paper); translate: -50% -50%; pointer-events: none;
+}
+#photography::before { left: calc(var(--photo-seam-x) - 1.4375rem); top: calc(100% - 2.875rem); rotate: 27deg; }
+#photography::after, #help::before { left: var(--photo-seam-x); rotate: -18deg; }
+#help::after, #contact::before { left: var(--contact-seam-x); rotate: 18deg; }
+#photography::after, #help::after { top: calc(100% - var(--seam-inset)); }
+#help::before, #contact::before { top: var(--seam-inset); }
 
 /* 窄屏重排：姓名等比缩放，正文恢复可读字号，作品按单列阅读。 */
 @media (max-width: 850px) {
@@ -170,6 +217,27 @@ footer a { text-transform: uppercase; color: var(--lime); }
   .roles > div { gap: .7rem; }
   .roles dd { font-size: .9rem; line-height: 1.45; }
   .photography .art { padding-bottom: min(17.6vw, 7.25rem); }
+  /* 手机把两个话题上下排列，方块沿右侧留白延续。 */
+  :root { --photo-seam-x: 86%; --contact-seam-x: calc(var(--gutter) + 39vw); --seam-inset: .65rem; }
+  #photography::before { display: none; }
+  #photography::after, #help::before, #help::after, #contact::before { width: .5rem; }
+  .help { min-height: 0; padding-block: 2.4rem; }
+  .help::before { top: 4.65rem; background: linear-gradient(to right, var(--paper) 83%, transparent 83% 89%, var(--paper) 89%); }
+  .help-content, .help-footer { display: block; }
+  .help-content { margin-top: 2rem; }
+  .help-content h2 { margin: 0; font-size: clamp(3rem, 12vw, 6rem); line-height: 1.02; }
+  .help-topics { margin-top: 1.45rem; }
+  .help-topics h3 { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; }
+  .help-topics p { margin-top: .5rem; font-size: 1rem; line-height: 1.5; }
+  .help-topics > div + div { margin-top: 1rem; padding-top: 1rem; }
+  .help-footer { margin-top: 1.3rem; padding-top: 1.15rem; }
+  .help-email { display: inline-block; font-size: 1.25rem; line-height: 1.6; padding: .2rem .8rem; }
+  .help-footer p { margin-top: .55rem; font-size: .875rem; line-height: 1.4; }
+  .help-trail {
+    top: 3.5rem; left: auto; right: var(--gutter);
+    width: min(22vw, 8rem); height: clamp(8rem, 25vw, 12rem);
+    object-fit: cover; object-position: 43.5% center;
+  }
   .contact-display { position: relative; margin-top: 2rem; }
   .contact-display p { grid-template-columns: 48% 1fr; margin-left: -.4vw; font-size: 11.94vw; }
   .contact-trail { top: -11.67vw; left: 32.4vw; width: 14.58vw; }

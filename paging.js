@@ -2,17 +2,29 @@
   const pages = [...document.querySelectorAll(".screen")];
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const wheelThreshold = 42;
-  const wheelIdleTime = 20;
+  const controls = document.querySelector(".page-controls");
+  const wheelThreshold = 28;
   const edgeTolerance = 2;
 
   let animationFrame = 0;
-  let wheelTimeout = 0;
+  let targetIndex = null;
+  let lastWheelAt = -Infinity;
+  let previousDelta = 0;
+  let lastTurnAt = -Infinity;
+  let steadyDistance = 0;
   let wheelDistance = 0;
-  let wheelMode = "";
-  let reading = null;
+  let wheelConsumed = false;
 
   root.classList.add("paging");
+
+  // 首屏离开视口中心后显示固定导航，同时兼容直接打开页内链接。
+  function updateControls() {
+    controls.hidden = pages[0].getBoundingClientRect().bottom > root.clientHeight / 2;
+  }
+  window.addEventListener("scroll", updateControls, { passive: true });
+  window.addEventListener("resize", updateControls);
+  window.addEventListener("pageshow", updateControls);
+  updateControls();
 
   // 以实际滚动位置为准，键盘、触控和拖动滚动条可以交替使用。
   function scrollTopOf(page) {
@@ -53,13 +65,14 @@
       return;
     }
 
+    targetIndex = index;
     root.classList.add("turning");
-    const duration = Math.min(850, Math.max(520, (Math.abs(distance) / root.clientHeight) * 640));
+    const duration = Math.min(440, Math.max(220, (Math.abs(distance) / root.clientHeight) * 320));
     const startedAt = performance.now();
 
     function move(now) {
       const progress = Math.min((now - startedAt) / duration, 1);
-      const eased = 1 - (1 - progress) ** 4;
+      const eased = 1 - (1 - progress) ** 3;
       window.scrollTo(0, start + (scrollTopOf(page) - start) * eased);
       if (progress < 1) {
         animationFrame = requestAnimationFrame(move);
@@ -73,48 +86,57 @@
 
   function finishTurn(page, focus) {
     animationFrame = 0;
+    targetIndex = null;
     root.classList.remove("turning");
     if (focus) page.focus({ preventScroll: true });
   }
 
-  // 触控板的惯性事件归入同一个手势；读长内容时滚到边缘再等待下一次滑动。
-  function resetWheel() {
-    wheelMode = "";
-    wheelDistance = 0;
-    reading = null;
-  }
-
+  // 同向衰减的惯性只翻一次；再次发力、反向或持续滚动可直接接下一屏。
   window.addEventListener("wheel", event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey ||
         !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
 
     event.preventDefault();
-    clearTimeout(wheelTimeout);
-    wheelTimeout = setTimeout(resetWheel, wheelIdleTime);
-    if (animationFrame) wheelMode = "turn";
-    if (wheelMode === "turn") return;
-
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientHeight : 1;
     const delta = event.deltaY * unit;
+    const amount = Math.abs(delta);
+    const previous = Math.abs(previousDelta);
     const direction = Math.sign(delta);
+    const now = performance.now();
+    const fresh = now - lastWheelAt > 110 || direction !== Math.sign(previousDelta);
+    const renewed = amount >= 8 && amount > previous * 1.5 && now - lastTurnAt > 95;
+    steadyDistance = fresh || amount < previous * .98 ? 0 : steadyDistance + amount;
+    const sustained = now - lastTurnAt >= 320 && steadyDistance >= 2 * wheelThreshold;
+    lastWheelAt = now;
+    previousDelta = delta;
 
-    if (!wheelMode) {
-      const index = visiblePage();
-      const bounds = readingBounds(index);
-      if (canRead(bounds, direction)) {
-        wheelMode = "read";
-        reading = bounds;
-      } else {
-        wheelDistance += delta;
-        if (Math.abs(wheelDistance) < wheelThreshold) return;
-        wheelMode = "turn";
-        goTo(index + Math.sign(wheelDistance));
-        return;
+    if (fresh || (wheelConsumed && (renewed || sustained))) {
+      wheelDistance = 0;
+      wheelConsumed = false;
+    }
+    if (wheelConsumed) return;
+
+    const index = targetIndex ?? visiblePage();
+    const bounds = readingBounds(index);
+    // 高于窗口的页面先读到边缘，连续滚动仍可从边缘翻页。
+    if (targetIndex !== null && bounds.bottom - bounds.top > edgeTolerance) return;
+    if (targetIndex === null && canRead(bounds, direction)) {
+      const next = Math.min(bounds.bottom, Math.max(bounds.top, window.scrollY + delta));
+      window.scrollTo(0, next);
+      if (next === (direction > 0 ? bounds.bottom : bounds.top)) {
+        wheelConsumed = true;
+        steadyDistance = 0;
+        lastTurnAt = now;
       }
+      return;
     }
 
-    const target = Math.min(reading.bottom, Math.max(reading.top, window.scrollY + delta));
-    window.scrollTo(0, target);
+    wheelDistance += delta;
+    if (Math.abs(wheelDistance) < wheelThreshold) return;
+    wheelConsumed = true;
+    steadyDistance = 0;
+    lastTurnAt = now;
+    goTo(index + direction);
   }, { passive: false });
 
   // 翻页键和页内导航共用减速动画。触屏滑动交给浏览器的滚动吸附。
