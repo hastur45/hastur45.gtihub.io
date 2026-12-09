@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const controls = document.querySelector(".page-controls");
-  const wheelThreshold = 28;
+  const wheelThreshold = 38;
   const edgeTolerance = 2;
 
   let animationFrame = 0;
@@ -11,7 +11,8 @@
   let lastWheelAt = -Infinity;
   let previousDelta = 0;
   let lastTurnAt = -Infinity;
-  let steadyDistance = 0;
+  let gesturePeak = 0;
+  let gestureLow = Infinity;
   let wheelDistance = 0;
   let wheelConsumed = false;
 
@@ -67,7 +68,7 @@
 
     targetIndex = index;
     root.classList.add("turning");
-    const duration = Math.min(440, Math.max(220, (Math.abs(distance) / root.clientHeight) * 320));
+    const duration = Math.min(500, Math.max(260, (Math.abs(distance) / root.clientHeight) * 380));
     const startedAt = performance.now();
 
     function move(now) {
@@ -91,7 +92,7 @@
     if (focus) page.focus({ preventScroll: true });
   }
 
-  // 同向衰减的惯性只翻一次；再次发力、反向或持续滚动可直接接下一屏。
+  // 同向衰减的惯性只翻一次；再次发力或反向可直接接下一屏。
   window.addEventListener("wheel", event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey ||
         !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
@@ -103,17 +104,24 @@
     const previous = Math.abs(previousDelta);
     const direction = Math.sign(delta);
     const now = performance.now();
-    const fresh = now - lastWheelAt > 110 || direction !== Math.sign(previousDelta);
-    const renewed = amount >= 8 && amount > previous * 1.5 && now - lastTurnAt > 95;
-    steadyDistance = fresh || amount < previous * .98 ? 0 : steadyDistance + amount;
-    const sustained = now - lastTurnAt >= 320 && steadyDistance >= 2 * wheelThreshold;
-    lastWheelAt = now;
-    previousDelta = delta;
-
-    if (fresh || (wheelConsumed && (renewed || sustained))) {
+    // 过滤同一次手势的尾段。只有停顿、反向或明显的第二次加力才重新计数。
+    const fresh = now - lastWheelAt > 150 || direction !== Math.sign(previousDelta);
+    const renewed = wheelConsumed && now - lastTurnAt > 180 &&
+      gestureLow < gesturePeak * .48 && amount >= Math.max(14, gestureLow * 2.2) && amount > previous * 1.25;
+    if (fresh || renewed) {
       wheelDistance = 0;
       wheelConsumed = false;
+      gesturePeak = 0;
+      gestureLow = Infinity;
     }
+    if (amount >= gesturePeak) {
+      gesturePeak = amount;
+      gestureLow = amount;
+    } else {
+      gestureLow = Math.min(gestureLow, amount);
+    }
+    lastWheelAt = now;
+    previousDelta = delta;
     if (wheelConsumed) return;
 
     const index = targetIndex ?? visiblePage();
@@ -125,7 +133,6 @@
       window.scrollTo(0, next);
       if (next === (direction > 0 ? bounds.bottom : bounds.top)) {
         wheelConsumed = true;
-        steadyDistance = 0;
         lastTurnAt = now;
       }
       return;
@@ -134,7 +141,6 @@
     wheelDistance += delta;
     if (Math.abs(wheelDistance) < wheelThreshold) return;
     wheelConsumed = true;
-    steadyDistance = 0;
     lastTurnAt = now;
     goTo(index + direction);
   }, { passive: false });
@@ -143,7 +149,8 @@
   const keyDirection = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1, " ": 1 };
   window.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target.closest("input, textarea, select, button, [contenteditable]")) return;
+        event.target.closest("input, textarea, select, button:not(.hero-grid), [contenteditable]") ||
+        (event.key === " " && event.target.closest(".hero-grid"))) return;
 
     const direction = event.shiftKey && event.key === " " ? -1 : keyDirection[event.key];
     const endpoint = event.key === "Home" ? 0 : event.key === "End" ? pages.length - 1 : null;
